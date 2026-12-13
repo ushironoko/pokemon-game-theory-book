@@ -10,6 +10,7 @@ import { verifyBuild } from './scripts/verify-build.mjs';
 import { buildSidebar } from './config/sidebar.mjs';
 
 const SITE_URL = 'https://pokemon-game-theory-book.void.app';
+const CF_WEB_ANALYTICS_TOKEN = 'f1d507f665c24d708689f53b419c1f8c';
 
 // SSG・検索・devサーバは srcDir をディスクから直接読むため、
 // <MoonPlay> の展開は Vite の transform ではなくビルド前のファイル生成で行う。
@@ -97,7 +98,8 @@ export default defineConfig({
             embed: {
               head:
                 '<link rel="icon" type="image/svg+xml" href="/logo.svg">' +
-                '<link rel="stylesheet" href="/katex/katex.min.css">',
+                '<link rel="stylesheet" href="/katex/katex.min.css">' +
+                `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${CF_WEB_ANALYTICS_TOKEN}"}'></script>`,
             },
             sidebar: buildSidebar(),
             css: readFileSync('src/theme/custom.css', 'utf8'),

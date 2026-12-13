@@ -6,6 +6,7 @@
 //   - 数式($…$ / $$…$$)が KaTeX で組版され、組版エラーと本文に残った $ がないこと
 //   - moonbit の未ハイライトブロックが残っていないこと(highlight-fallback)
 //   - 前後ページリンク、検索インデックス、MoonPlay ランナーの出力
+//   - Cloudflare Web Analytics ビーコンの全ページ挿入(theme.embed.head)
 // vite.config.ts の closeBundle から呼ばれるほか、単体でも実行できる:
 //   node scripts/verify-build.mjs
 import { globSync, readFileSync, existsSync } from 'node:fs';
@@ -104,6 +105,10 @@ export function verifyBuild(outDir = 'dist') {
 
     if (html.includes('<pre><code class="language-moonbit">')) {
       errors.push(`moonbit が未ハイライト: ${htmlPath}`);
+    }
+
+    if (!html.includes('static.cloudflareinsights.com/beacon.min.js')) {
+      errors.push(`Web Analytics ビーコン未挿入: ${htmlPath}`);
     }
 
     if (html.includes('class="pager"')) pagerTotal++;
