@@ -14,9 +14,9 @@
     "check:snippets": "node scripts/check-snippets.mjs"
   },
   "dependencies": {
-    "@ox-content/theme-color-github": "3.0.0-alpha.9",
-    "@ox-content/theme-holo": "3.0.0-alpha.9",
-    "@ox-content/vite-plugin": "3.0.0-alpha.9",
+    "@ox-content/theme-color-github": "3.15.0",
+    "@ox-content/theme-holo": "3.15.0",
+    "@ox-content/vite-plugin": "3.15.0",
     "katex": "0.16.47",
     "shiki": "4.4.2",
     "vite": "8.2.2"
@@ -30,8 +30,5 @@
     "puppeteer": "25.8.0",
     "satori": "0.29.0",
     "void": "1.1.11"
-  },
-  "patchedDependencies": {
-    "@ox-content/vite-plugin@3.0.0-alpha.9": "patches/@ox-content%2Fvite-plugin@3.0.0-alpha.9.patch"
   }
 }

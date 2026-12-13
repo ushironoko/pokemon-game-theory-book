@@ -61,6 +61,15 @@ body:not(.entry-page) .header {
   border-bottom: 1px solid color-mix(in srgb, var(--octc-color-border) 48%, transparent);
 }
 
+/* holo 3.x はヘッダーを透過にしてブラーも外したため、スクロールした本文が
+   ヘッダーの文字と重なる。ドキュメントページでは常時ブラーをかける。 */
+@media (min-width: 769px) {
+  body:not(.entry-page) .header {
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+
 /* モバイルのサイドバーは alpha.9 (#915) から「header〜footer 間のフル
    シートを translateY で開閉し、内部を overflow-y: auto でスクロール」
    という設計になった。holoの無スコープな top:0 がベーステーマの

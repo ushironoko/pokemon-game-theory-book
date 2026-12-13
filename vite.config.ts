@@ -93,6 +93,7 @@ export default defineConfig({
           github,
           {
             aside: true,
+            header: { logo: '/logo.svg' },
             embed: {
               head:
                 '<link rel="icon" type="image/svg+xml" href="/logo.svg">' +
