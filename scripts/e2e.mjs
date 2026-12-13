@@ -104,6 +104,56 @@ ok('glossary has terms', ((await page.$eval('article', (e) => e.textContent)).ma
 const search = JSON.parse(readFileSync(join(DIST, 'search-index.json'), 'utf8'));
 ok('search index built', JSON.stringify(search).includes('ナッシュ均衡'));
 
+// --- 見出しの折り返し(スマートフォン幅) ---
+await page.setViewport({ width: 393, height: 852 });
+await page.goto('http://book.test/model/03-saddle-point/', { waitUntil: 'networkidle0' });
+const headingLines = await page.$$eval('article h1, article h2, article h3', (hs) =>
+  hs.map((h) => {
+    const chars = [];
+    let wbr = false;
+    const walk = (node) => {
+      for (const n of node.childNodes) {
+        if (n.nodeType === Node.TEXT_NODE) {
+          for (let i = 0; i < n.length; i++) {
+            const r = document.createRange();
+            r.setStart(n, i);
+            r.setEnd(n, i + 1);
+            const rect = r.getClientRects()[0];
+            chars.push({ c: n.data[i], top: rect ? rect.top : null, wbr });
+            wbr = false;
+          }
+        } else if (n.nodeName === 'WBR') {
+          wbr = true;
+        } else {
+          walk(n);
+        }
+      }
+    };
+    walk(h);
+    const lines = [''];
+    const bad = [];
+    let top = null;
+    chars.forEach((ch, k) => {
+      if (ch.top !== null && top !== null && ch.top > top + 4 && !/\s/.test(ch.c)) {
+        const prev = chars[k - 1]?.c ?? '';
+        if (!ch.wbr && !/[\s\-/・、。]/.test(prev)) bad.push(`${lines.at(-1).slice(-3)}|${ch.c}`);
+        lines.push('');
+      }
+      if (ch.top !== null && !/\s/.test(ch.c)) top = ch.top;
+      lines[lines.length - 1] += ch.c;
+    });
+    return { lines, bad };
+  })
+);
+const badBreaks = headingLines.flatMap((h) => h.bad);
+ok('headings wrap at phrase boundaries', badBreaks.length === 0, badBreaks.slice(0, 3).join(' / '));
+const saddle = headingLines.find((h) => h.lines.join('').includes('一致するとき'));
+ok(
+  'saddle heading keeps words whole',
+  !!saddle && saddle.lines.length > 1 && ['マックスミニ', 'ミニマックス', '一致する'].every((w) => saddle.lines.some((l) => l.includes(w))),
+  saddle?.lines.join(' | ')
+);
+
 ok('no page errors', pageErrors.length === 0, pageErrors.slice(0, 3).join(' / '));
 await browser.close();
 console.log(results.join('\n'));

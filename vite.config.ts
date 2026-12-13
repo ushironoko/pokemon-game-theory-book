@@ -5,6 +5,7 @@ import holo from '@ox-content/theme-holo';
 import github from '@ox-content/theme-color-github';
 import { preprocessDocs } from './scripts/preprocess-docs.mjs';
 import { highlightFallback } from './scripts/highlight-fallback.mjs';
+import { phraseBreak } from './scripts/phrase-break.mjs';
 import { verifyBuild } from './scripts/verify-build.mjs';
 import { buildSidebar } from './config/sidebar.mjs';
 
@@ -48,6 +49,8 @@ function postBuildPlugin(): Plugin {
       console.log(
         `[highlight-fallback] ${h.blocks} blocks highlighted (${h.langs.join(', ') || 'none'})`
       );
+      const p = phraseBreak('dist');
+      console.log(`[phrase-break] ${p.headings} headings in ${p.pages} pages`);
       const v = verifyBuild('dist');
       console.log(
         `[verify-build] OK: ${v.pages} pages, ${v.mermaid} mermaid, ${v.math} math, ${v.notes} notes, ${v.plays} plays, ${v.pagers} pagers`

@@ -380,6 +380,14 @@ body:not(.entry-page) .header {
   text-wrap: wrap;
 }
 
+/* ---- 見出しは文節の境界(ビルド時に入れた <wbr>)でだけ折り返す ---- */
+.content h1,
+.content h2,
+.content h3 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* ---- 用語(初出)の強調 ---- */
 .term {
   font-weight: 600;
