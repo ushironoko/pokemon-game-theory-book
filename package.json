@@ -1,0 +1,36 @@
+{
+  "name": "pokemon-game-theory-book",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun run build:moonplay && vite dev",
+    "build:moonplay": "bun run scripts/build-moonplay.mjs",
+    "build": "bun run build:moonplay && vite build",
+    "preview": "vite preview",
+    "deploy": "void deploy --dir dist && void project purge-cache",
+    "ogp": "bun run scripts/generate-ogp.ts",
+    "gen:appendix": "python3 scripts/merge-glossary.py && python3 scripts/impl-index.py",
+    "check:snippets": "node scripts/check-snippets.mjs"
+  },
+  "dependencies": {
+    "@ox-content/theme-color-github": "3.0.0-alpha.9",
+    "@ox-content/theme-holo": "3.0.0-alpha.9",
+    "@ox-content/vite-plugin": "3.0.0-alpha.9",
+    "katex": "0.16.47",
+    "shiki": "4.4.2",
+    "vite": "8.2.2"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.16.0",
+    "@moonbit/moonpad-monaco": "0.2.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/react": "19.2.18",
+    "puppeteer": "25.8.0",
+    "satori": "0.29.0",
+    "void": "1.1.11"
+  },
+  "patchedDependencies": {
+    "@ox-content/vite-plugin@3.0.0-alpha.9": "patches/@ox-content%2Fvite-plugin@3.0.0-alpha.9.patch"
+  }
+}

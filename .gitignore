@@ -1,0 +1,27 @@
+# build output
+dist/
+.ox-docs/
+
+# generated static assets (scripts/build-moonplay.mjs)
+public/moonplay/
+public/katex/
+
+# dependencies
+node_modules/
+
+# local plans (session coordination)
+plans/
+
+# reference sources (nash-mbt / pkdx の読解用クローン)
+refs/
+
+# void
+.void
+.wrangler
+.void-wrangler.jsonc
+
+# misc
+.DS_Store
+*.log
+.e2e-shots/
+scripts/.cache/
