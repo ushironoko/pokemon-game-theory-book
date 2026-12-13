@@ -118,6 +118,13 @@ ok('search index built', JSON.stringify(search).includes('ナッシュ均衡'));
 
 // --- 見出しの折り返し(スマートフォン幅) ---
 await page.setViewport({ width: 393, height: 852 });
+await page.goto('http://book.test/model/01-game/', { waitUntil: 'networkidle0' });
+const titleGap = await page.evaluate(() => {
+  const t = document.querySelector('.header-title-text').getBoundingClientRect();
+  const s = document.querySelector('.edition-switch').getBoundingClientRect();
+  return Math.round(s.left - t.right);
+});
+ok('header title clears the switch on mobile', titleGap >= 8, `${titleGap}px`);
 await page.goto('http://book.test/model/03-saddle-point/', { waitUntil: 'networkidle0' });
 const headingLines = await page.$$eval('article h1, article h2, article h3', (hs) =>
   hs.map((h) => {

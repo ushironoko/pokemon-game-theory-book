@@ -27,13 +27,21 @@ export function injectSwitch(html, nav) {
   return html.replace('<div class="header-actions">', `${nav}<div class="header-actions">`);
 }
 
+// テーマの題名は img と裸のテキストなので、そのままでは省略記号を付けられない
+export function wrapTitle(html) {
+  return html.replace(
+    /(<a [^>]*class="header-title"[^>]*>[\s\S]*?<img [^>]*\/>)\s*([^<\s][^<]*?)\s*<\/a>/,
+    '$1<span class="header-title-text">$2</span></a>'
+  );
+}
+
 export function editionSwitch(edition) {
   const other = otherEdition(edition);
   const otherPages = new Set(globSync(`${other.srcDir}/**/*.md`).map((f) => sourcePathOf(f, other.srcDir)));
   let pages = 0;
   for (const file of globSync(`${edition.outDir}/**/*.html`)) {
     const html = readFileSync(file, 'utf8');
-    const next = injectSwitch(html, switchHtml(edition, pagePathOf(file, edition.outDir), otherPages));
+    const next = wrapTitle(injectSwitch(html, switchHtml(edition, pagePathOf(file, edition.outDir), otherPages)));
     if (next !== html) {
       writeFileSync(file, next);
       pages++;

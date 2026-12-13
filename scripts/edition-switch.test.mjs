@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pagePathOf, sourcePathOf, switchHtml, injectSwitch } from './edition-switch.mjs';
+import { pagePathOf, sourcePathOf, switchHtml, injectSwitch, wrapTitle } from './edition-switch.mjs';
 import { EDITIONS } from '../config/editions.mjs';
 
 const { main, easy } = EDITIONS;
@@ -35,4 +35,12 @@ test('スマートフォン幅で隠れる操作ボタンの外(直前)に1回�
   assert.equal(once, '<header class="header"><nav class="edition-switch"></nav><div class="header-actions"><button class="search-button"></button></div></header>');
   assert.equal(injectSwitch(once, '<nav class="edition-switch"></nav>'), once);
   assert.equal(injectSwitch('<p>no header</p>', '<nav></nav>'), '<p>no header</p>');
+});
+
+test('ヘッダーの題名の文字を span で包み、狭い幅で省略できるようにする(1回だけ)', () => {
+  const page =
+    '<a href="/index.html" class="header-title" aria-label="本">\n\n      <img src="/logo.svg" alt="" class="header-logo" />\n\n      ポケモンではじめるゲーム理論 やさしい版\n\n    </a>';
+  const once = wrapTitle(page);
+  assert.match(once, /<img [^>]*\/><span class="header-title-text">ポケモンではじめるゲーム理論 やさしい版<\/span><\/a>$/);
+  assert.equal(wrapTitle(once), once);
 });

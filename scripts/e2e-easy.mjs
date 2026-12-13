@@ -90,6 +90,17 @@ const box = await page.$eval('.edition-switch', (e) => {
   return { left: r.left, right: r.right, visible: getComputedStyle(e).display !== 'none' };
 });
 ok('switch visible on mobile', box.visible && box.left >= 0 && box.right <= 393, JSON.stringify(box));
+for (const width of [393, 320]) {
+  await page.setViewport({ width, height: 852 });
+  await page.goto('http://book.test/model/01-game/', { waitUntil: 'networkidle0' });
+  const gap = await page.evaluate(() => {
+    const t = document.querySelector('.header-title-text').getBoundingClientRect();
+    const s = document.querySelector('.edition-switch').getBoundingClientRect();
+    return { gap: Math.round(s.left - t.right), right: Math.round(s.right) };
+  });
+  ok(`header title clears the switch at ${width}px`, gap.gap >= 8 && gap.right <= width, JSON.stringify(gap));
+}
+await page.setViewport({ width: 393, height: 852 });
 const overflow = [];
 for (const p of pages) {
   await page.goto(`http://book.test${p}`, { waitUntil: 'networkidle0' });

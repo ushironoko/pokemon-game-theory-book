@@ -465,6 +465,11 @@ body:not(.entry-page) .header {
 
 @media (max-width: 768px) {
   .header-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .header-title-text {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -472,8 +477,7 @@ body:not(.entry-page) .header {
   }
 
   .edition-switch {
-    margin-left: auto;
-    padding-left: 2px;
+    margin-left: 0.75rem;
   }
 }
 
