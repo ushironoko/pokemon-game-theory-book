@@ -7,9 +7,12 @@ import { preprocessDocs } from './scripts/preprocess-docs.mjs';
 import { highlightFallback } from './scripts/highlight-fallback.mjs';
 import { phraseBreak } from './scripts/phrase-break.mjs';
 import { verifyBuild } from './scripts/verify-build.mjs';
+import { editionSwitch } from './scripts/edition-switch.mjs';
 import { buildSidebar } from './config/sidebar.mjs';
+import { editionOf } from './config/editions.mjs';
 
-const SITE_URL = 'https://pokemon-game-theory-book.void.app';
+const EDITION = editionOf();
+const SITE_URL = EDITION.siteUrl;
 const CF_WEB_ANALYTICS_TOKEN = 'f1d507f665c24d708689f53b419c1f8c';
 
 // SSG・検索・devサーバは srcDir をディスクから直接読むため、
@@ -18,17 +21,19 @@ function preprocessPlugin(): Plugin {
   return {
     name: 'book:preprocess-docs',
     buildStart() {
-      const r = preprocessDocs();
-      console.log(`[preprocess-docs] ${r.files} files, ${r.plays} MoonPlay, ${r.asides} asides`);
+      const r = preprocessDocs(EDITION);
+      console.log(
+        `[preprocess-docs] ${EDITION.srcDir}: ${r.files} files, ${r.plays} MoonPlay, ${r.asides} asides, ${r.charts} charts`
+      );
     },
     configureServer() {
       let timer: ReturnType<typeof setTimeout> | undefined;
-      watch('docs', { recursive: true }, (_event, file) => {
+      watch(EDITION.srcDir, { recursive: true }, (_event, file) => {
         if (!file?.endsWith('.md')) return;
         clearTimeout(timer);
         timer = setTimeout(() => {
           try {
-            preprocessDocs();
+            preprocessDocs(EDITION);
           } catch (err) {
             console.error('[preprocess-docs]', err);
           }
@@ -40,34 +45,40 @@ function preprocessPlugin(): Plugin {
 
 // SSG の closeBundle より後ろで dist を後処理する。
 // highlightFallback は tree-sitter 文法の無い言語を Shiki でハイライトし、
-// verifyBuild は mermaid・数式・MoonPlay の変換漏れを検出してビルドを失敗させる。
+// editionSwitch は通常版とやさしい版を行き来するリンクをヘッダーに入れ、
+// verifyBuild は mermaid・数式・MoonPlay・図の変換漏れを検出してビルドを失敗させる。
 function postBuildPlugin(): Plugin {
   return {
     name: 'book:post-build',
     apply: 'build',
     async closeBundle() {
-      const h = await highlightFallback('dist');
+      const h = await highlightFallback(EDITION.outDir);
       console.log(
         `[highlight-fallback] ${h.blocks} blocks highlighted (${h.langs.join(', ') || 'none'})`
       );
-      const p = phraseBreak('dist');
+      const p = phraseBreak(EDITION.outDir);
       console.log(`[phrase-break] ${p.headings} headings in ${p.pages} pages`);
-      const v = verifyBuild('dist');
+      const e = editionSwitch(EDITION);
+      console.log(`[edition-switch] ${e.pages} pages`);
+      const v = verifyBuild(EDITION);
       console.log(
-        `[verify-build] OK: ${v.pages} pages, ${v.mermaid} mermaid, ${v.math} math, ${v.notes} notes, ${v.plays} plays, ${v.pagers} pagers`
+        `[verify-build] OK: ${v.pages} pages, ${v.mermaid} mermaid, ${v.math} math, ${v.notes} notes, ${v.plays} plays, ${v.charts} charts, ${v.pagers} pagers`
       );
     },
   };
 }
 
 export default defineConfig({
+  publicDir: EDITION.publicDir,
+  build: { outDir: EDITION.outDir, emptyOutDir: true },
   plugins: [
     preprocessPlugin(),
     oxContent({
-      srcDir: '.ox-docs',
+      srcDir: EDITION.workDir,
+      outDir: EDITION.outDir,
       highlight: true,
       mermaid: true,
-      math: true,
+      math: EDITION.math,
       cjkEmphasis: true,
       containers: {
         types: {
@@ -84,7 +95,7 @@ export default defineConfig({
         locales: [{ code: 'ja', name: '日本語' }],
       },
       ssg: {
-        siteName: 'ポケモンではじめるゲーム理論',
+        siteName: EDITION.siteName,
         siteUrl: SITE_URL,
         ogImage: `${SITE_URL}/ogp.png`,
         lang: 'ja',
@@ -98,15 +109,14 @@ export default defineConfig({
             embed: {
               head:
                 '<link rel="icon" type="image/svg+xml" href="/logo.svg">' +
-                '<link rel="stylesheet" href="/katex/katex.min.css">' +
+                (EDITION.math ? '<link rel="stylesheet" href="/katex/katex.min.css">' : '') +
                 `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${CF_WEB_ANALYTICS_TOKEN}"}'></script>`,
             },
-            sidebar: buildSidebar(),
+            sidebar: buildSidebar(EDITION),
             css: readFileSync('src/theme/custom.css', 'utf8'),
             js:
               readFileSync('src/theme/ja-ui.js', 'utf8') +
-              '\n' +
-              readFileSync('src/theme/moon-play.js', 'utf8'),
+              (EDITION.moonPlay ? '\n' + readFileSync('src/theme/moon-play.js', 'utf8') : ''),
           },
         ],
       },

@@ -1,6 +1,8 @@
 # build output
 dist/
+dist-easy/
 .ox-docs/
+.ox-docs-easy/
 
 # generated static assets (scripts/build-moonplay.mjs)
 public/moonplay/

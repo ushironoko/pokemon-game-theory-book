@@ -1,16 +1,7 @@
-// docs/ の frontmatter (sidebar.label / title) から ox-content の
+// 版ごとの原稿 (docs/ か docs-easy/) の frontmatter (sidebar.label / title) から ox-content の
 // テーマ sidebar 構成を生成する。順序はファイル名の数字プレフィックスに従う。
 import { globSync, readFileSync } from 'node:fs';
-
-const GROUPS = [
-  { text: 'Part I: 対戦をゲームとして書く', dir: 'model' },
-  { text: 'Part II: 均衡を計算する', dir: 'solve' },
-  { text: 'Part III: ポケモン対戦に当てはめる', dir: 'battle' },
-  { text: 'Part IV: 不完全情報と大きなゲーム', dir: 'imperfect' },
-  { text: 'Part V: 機械学習と比べる', dir: 'learning' },
-  { text: 'Part VI: 対戦の広がり', dir: 'advanced' },
-  { text: '付録', dir: 'appendix' },
-];
+import { editionOf } from './editions.mjs';
 
 function frontmatterOf(file) {
   const src = readFileSync(file, 'utf8');
@@ -24,19 +15,20 @@ function frontmatterOf(file) {
   return fm;
 }
 
-export function buildSidebar() {
+export function buildSidebar(edition = editionOf()) {
   const sidebar = [
     { text: 'はじめに', items: [{ text: 'はじめに', link: '/index.md' }] },
   ];
-  for (const group of GROUPS) {
-    const files = globSync(`docs/${group.dir}/*.md`).sort();
+  for (const group of edition.groups) {
+    const files = globSync(`${edition.srcDir}/${group.dir}/*.md`).sort();
+    if (files.length === 0) continue;
     sidebar.push({
       text: group.text,
       items: files.map((file) => {
         const fm = frontmatterOf(file);
         return {
           text: fm.label ?? fm.title ?? file,
-          link: file.replace(/^docs/, '').replace(/\\/g, '/'),
+          link: file.slice(edition.srcDir.length).replace(/\\/g, '/'),
         };
       }),
     });

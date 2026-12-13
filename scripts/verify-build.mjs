@@ -7,14 +7,17 @@
 //   - moonbit の未ハイライトブロックが残っていないこと(highlight-fallback)
 //   - 前後ページリンク、検索インデックス、MoonPlay ランナーの出力
 //   - Cloudflare Web Analytics ビーコンの全ページ挿入(theme.embed.head)
+//   - ```chart の図の数と、ヘッダーの版の切り替え(scripts/edition-switch.mjs)
+//   - サイト内の絶対パスのリンク先が出力にあること(やさしい版から通常版だけにある付録へのリンクなど)
+//   - やさしい版に数式と MoonPlay がないこと
 // vite.config.ts の closeBundle から呼ばれるほか、単体でも実行できる:
-//   node scripts/verify-build.mjs
+//   node scripts/verify-build.mjs            (通常版)
+//   BOOK_EDITION=easy node scripts/verify-build.mjs
 import { globSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { editionOf, otherEdition } from '../config/editions.mjs';
 
-const SRC = '.ox-docs';
-
-function toHtmlPath(mdFile) {
+function toHtmlPath(mdFile, SRC) {
   const stem = mdFile.slice(SRC.length + 1).replace(/\.md$/, '');
   return stem === 'index' ? 'index.html' : `${stem}/index.html`;
 }
@@ -25,7 +28,9 @@ const countFences = (markdown, lang) =>
 const stripCode = (markdown) =>
   markdown.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');
 
-export function verifyBuild(outDir = 'dist') {
+export function verifyBuild(edition = editionOf()) {
+  const { workDir: SRC, outDir } = edition;
+  const otherHost = otherEdition(edition).siteUrl;
   const errors = [];
   const files = globSync(`${SRC}/**/*.md`);
   if (files.length === 0) {
@@ -38,8 +43,9 @@ export function verifyBuild(outDir = 'dist') {
   let noteTotal = 0;
   let playTotal = 0;
   let pagerTotal = 0;
+  let chartTotal = 0;
   for (const mdFile of files) {
-    const htmlPath = join(outDir, toHtmlPath(mdFile));
+    const htmlPath = join(outDir, toHtmlPath(mdFile, SRC));
     if (!existsSync(htmlPath)) {
       errors.push(`ページ未生成: ${htmlPath} (${mdFile})`);
       continue;
@@ -111,8 +117,28 @@ export function verifyBuild(outDir = 'dist') {
       errors.push(`Web Analytics ビーコン未挿入: ${htmlPath}`);
     }
 
+    const chartExpected = (md.match(/^<figure class="fig fig--/gm) ?? []).length;
+    chartTotal += chartExpected;
+    const chartRendered = (html.match(/<figure class="fig fig--/g) ?? []).length;
+    if (chartRendered !== chartExpected) {
+      errors.push(`図の数が不一致: ${htmlPath} (期待 ${chartExpected}, 実際 ${chartRendered})`);
+    }
+    if (/language-chart/.test(html)) errors.push(`chart フェンスがコードブロックのまま: ${htmlPath}`);
+
+    if (!html.includes(`<nav class="edition-switch"`) || !html.includes(`href="${otherHost}/`)) {
+      errors.push(`版の切り替えがない: ${htmlPath}`);
+    }
+
+    for (const [, href] of html.matchAll(/href="(\/[^"#?]*)/g)) {
+      const target = join(outDir, decodeURIComponent(href), href.endsWith('/') ? 'index.html' : '');
+      if (!existsSync(target)) errors.push(`リンク先がない: ${htmlPath} → ${href}`);
+    }
+
     if (html.includes('class="pager"')) pagerTotal++;
   }
+
+  if (!edition.math && mathTotal > 0) errors.push(`${edition.label}に数式が ${mathTotal} 個ある`);
+  if (!edition.moonPlay && playTotal > 0) errors.push(`${edition.label}に MoonPlay が ${playTotal} 個ある`);
 
   if (pagerTotal === 0) {
     errors.push('前後ページリンクが1ページも出力されていない (ssg.pagination)');
@@ -120,19 +146,22 @@ export function verifyBuild(outDir = 'dist') {
   if (!existsSync(join(outDir, 'search-index.json'))) {
     errors.push(`検索インデックス未生成: ${outDir}/search-index.json`);
   }
-  for (const f of ['moonplay/runner.js', 'moonplay/onig.wasm', 'katex/katex.min.css']) {
+  const statics = edition.moonPlay
+    ? ['moonplay/runner.js', 'moonplay/onig.wasm', 'katex/katex.min.css', 'logo.svg', 'ogp.png']
+    : ['logo.svg', 'ogp.png'];
+  for (const f of statics) {
     if (!existsSync(join(outDir, f))) errors.push(`静的ファイル未出力: ${outDir}/${f}`);
   }
 
   if (errors.length > 0) {
     throw new Error(`[verify-build] ${errors.length}件の問題:\n  - ${errors.join('\n  - ')}`);
   }
-  return { pages, mermaid: mermaidTotal, math: mathTotal, notes: noteTotal, plays: playTotal, pagers: pagerTotal };
+  return { pages, mermaid: mermaidTotal, math: mathTotal, notes: noteTotal, plays: playTotal, pagers: pagerTotal, charts: chartTotal };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('verify-build.mjs')) {
   const r = verifyBuild();
   console.log(
-    `[verify-build] OK: ${r.pages} pages, ${r.mermaid} mermaid, ${r.math} math, ${r.notes} notes, ${r.plays} plays, ${r.pagers} pagers`
+    `[verify-build] OK: ${r.pages} pages, ${r.mermaid} mermaid, ${r.math} math, ${r.notes} notes, ${r.plays} plays, ${r.charts} charts, ${r.pagers} pagers`
   );
 }

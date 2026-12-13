@@ -1,17 +1,17 @@
-// docs/ の Markdown を ox-content が処理できる形へ展開して .ox-docs/ に出力する。
+// 版ごとの原稿 (docs/ か docs-easy/) の Markdown を ox-content が処理できる形へ展開して、
+// 作業ディレクトリ (.ox-docs/ か .ox-docs-easy/) に出力する。
 //
 //   1. <MoonPlay snippet="chNN/name" title="..." /> → 実行ウィジェットの目印 + ```moonbit フェンス
 //      (ハイライトは ox-content と highlight-fallback、実行UIは src/theme/moon-play.js が担う)
-//   2. frontmatter title の h1 注入 (ox-content のテーマは本文に h1 を出さないため)
+//   2. ```chart フェンス → 表とグラフ (scripts/figures.mjs)
+//   3. frontmatter title の h1 注入 (ox-content のテーマは本文に h1 を出さないため)
 //
 // :::note は containers オプションが処理するので展開しない
 // (タイポ検出のため :::note 以外のディレクティブはエラーにする)。
 import { globSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-
-const SRC = 'docs';
-const OUT = '.ox-docs';
-export const MANIFEST = join(OUT, 'moon-play-manifest.json');
+import { editionOf } from '../config/editions.mjs';
+import { expandCharts } from './figures.mjs';
 
 const escapeHtml = (s) =>
   s
@@ -57,8 +57,6 @@ function expandMoonPlay(src, file, plays) {
 // ox-content は、開きの `$` の直後が数字の文中数式(`$1/2$` など)を通貨の表記とみなして
 // 数式にしない。中身を `{}` で囲んで(`${1/2}$`)数式として認識させる。本文では `$` を
 // 数式以外に使わない規約なので安全。コードフェンスとインラインコードの中は変えない。
-// (数式中の `'` や `&` が二重にエスケープされて KaTeX に渡る不具合は、
-//  patches/ の @ox-content/vite-plugin へのパッチで直している)
 function fixMath(tex, inline) {
   return inline && /^[0-9.]/.test(tex) ? `{${tex}}` : tex;
 }
@@ -107,12 +105,14 @@ function injectTitleHeading(src) {
   return `${m[0]}\n# ${title}\n${body}`;
 }
 
-export function preprocessDocs() {
+export function preprocessDocs(edition = editionOf()) {
+  const { srcDir: SRC, workDir: OUT } = edition;
   rmSync(OUT, { recursive: true, force: true });
   const files = globSync(`${SRC}/**/*.md`);
   const manifest = {};
   let plays = 0;
   let asides = 0;
+  let charts = 0;
   for (const file of files) {
     let text = readFileSync(file, 'utf8');
     asides += (text.match(/^:::note/gm) ?? []).length;
@@ -121,17 +121,23 @@ export function preprocessDocs() {
     text = transformMath(text);
     const found = [];
     text = expandMoonPlay(text, file, found);
+    if (found.length > 0 && !edition.moonPlay) {
+      throw new Error(`${file}: ${edition.label}では <MoonPlay> を使いません`);
+    }
     plays += found.length;
     if (found.length > 0) manifest[file.slice(SRC.length + 1).replace(/\.md$/, '')] = found;
+    const expanded = expandCharts(text, file);
+    text = expanded.text;
+    charts += expanded.charts;
     const dest = join(OUT, file.slice(SRC.length + 1));
     mkdirSync(dirname(dest), { recursive: true });
     writeFileSync(dest, text);
   }
-  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2));
-  return { files: files.length, plays, asides };
+  writeFileSync(join(OUT, 'moon-play-manifest.json'), JSON.stringify(manifest, null, 2));
+  return { files: files.length, plays, asides, charts };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('preprocess-docs.mjs')) {
   const r = preprocessDocs();
-  console.log(`[preprocess-docs] ${r.files} files, ${r.plays} MoonPlay, ${r.asides} asides`);
+  console.log(`[preprocess-docs] ${r.files} files, ${r.plays} MoonPlay, ${r.asides} asides, ${r.charts} charts`);
 }

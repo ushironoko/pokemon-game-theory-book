@@ -425,3 +425,444 @@ body:not(.entry-page) .header {
 .ox-mermaid svg text.actor > tspan {
   fill: var(--octc-color-text) !important;
 }
+
+/* ---- 版の切り替え (scripts/edition-switch.mjs がヘッダーに入れる) ----
+   768px以下では .header-actions が隠れるので、その外に置いて右端へ寄せる。 */
+.edition-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px;
+  margin-left: auto;
+  border: 1px solid var(--octc-color-border);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.edition-switch a {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  color: var(--octc-color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.edition-switch a:hover:not([aria-current]) {
+  color: var(--octc-color-text);
+  background: color-mix(in srgb, var(--octc-color-text) 8%, transparent);
+}
+
+.edition-switch a[aria-current='page'] {
+  background: var(--octc-color-primary);
+  color: var(--octc-color-bg);
+  font-weight: 600;
+}
+
+.edition-switch + .header-actions {
+  margin-left: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .header-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .edition-switch {
+    margin-left: auto;
+    padding-left: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .edition-switch {
+    font-size: 0.75rem;
+  }
+
+  .edition-switch a {
+    padding: 0.1rem 0.5rem;
+  }
+}
+
+/* ---- 表とグラフ (```chart を scripts/figures.mjs がビルド時に変換) ----
+   系列の色は分類用パレットの決まった順、勝率表は 50% を境にした青(有利)と赤(不利)の発散配色。
+   ライト/ダークで別々に選んだ値を、テーマの切り替えと OS の設定の両方に追従させる。 */
+.fig {
+  --fig-s1: #257de0;
+  --fig-s2: #f47230;
+  --fig-s3: #00b894;
+  --fig-s4: #f2a600;
+  --fig-s5: #ee7fac;
+  --fig-s6: #008a17;
+  --fig-pos: #2370cd;
+  --fig-neg: #dc3c3d;
+  --fig-mid: #efefef;
+  --fig-grid: #e7e7e7;
+  --fig-axis: #c2c2c2;
+  --fig-ink: var(--octc-color-text);
+  --fig-ink2: var(--octc-color-text-muted);
+  --fig-on-strong: #ffffff;
+  margin: 1.75rem 0;
+}
+
+:root[data-theme='dark'] .fig {
+  --fig-s1: #338ced;
+  --fig-s2: #e76624;
+  --fig-s3: #00a888;
+  --fig-s4: #d28e05;
+  --fig-s5: #e24d8b;
+  --fig-s6: #0aac23;
+  --fig-pos: #338ced;
+  --fig-neg: #eb6263;
+  --fig-mid: #383838;
+  --fig-grid: #303030;
+  --fig-axis: #474747;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) .fig {
+    --fig-s1: #338ced;
+    --fig-s2: #e76624;
+    --fig-s3: #00a888;
+    --fig-s4: #d28e05;
+    --fig-s5: #e24d8b;
+    --fig-s6: #0aac23;
+    --fig-pos: #338ced;
+    --fig-neg: #eb6263;
+    --fig-mid: #383838;
+    --fig-grid: #303030;
+    --fig-axis: #474747;
+  }
+}
+
+.fig figcaption {
+  margin-top: 0.6rem;
+  color: var(--fig-ink2);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.fig svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.fig svg text {
+  fill: var(--fig-ink);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.fig svg .fig-tick,
+.fig svg .fig-axislabel,
+.fig svg .fig-reflabel {
+  fill: var(--fig-ink2);
+  font-size: 13px;
+}
+
+.fig svg .fig-endlabel {
+  font-size: 14px;
+}
+
+.fig svg .fig-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--octc-color-bg);
+  stroke-width: 4px;
+}
+
+.fig .fig-grid {
+  stroke: var(--fig-grid);
+}
+
+.fig .fig-axis {
+  stroke: var(--fig-axis);
+}
+
+.fig .fig-bar {
+  fill: var(--fig-s1);
+}
+
+.fig .fig-bar.hl {
+  fill: var(--fig-s2);
+}
+
+.fig .fig-ref,
+.fig .fig-guide {
+  stroke: var(--fig-ink2);
+  stroke-dasharray: 4 3;
+}
+
+.fig .fig-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fig .fig-line.s1 {
+  stroke: var(--fig-s1);
+}
+
+.fig .fig-line.s2 {
+  stroke: var(--fig-s2);
+  stroke-dasharray: 7 4;
+}
+
+.fig .fig-line.s3 {
+  stroke: var(--fig-s3);
+  stroke-dasharray: 2 4;
+}
+
+.fig .fig-dot.s1 {
+  fill: var(--fig-s1);
+}
+
+.fig .fig-dot.s2 {
+  fill: var(--fig-s2);
+}
+
+.fig .fig-dot.s3 {
+  fill: var(--fig-s3);
+}
+
+.fig .fig-envelope {
+  fill: none;
+  stroke: var(--fig-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+.fig .fig-envelope-area {
+  fill: var(--fig-ink);
+  opacity: 0.07;
+}
+
+.fig .fig-marker {
+  fill: var(--fig-ink);
+  stroke: var(--octc-color-bg);
+  stroke-width: 2;
+}
+
+.fig svg .fig-markerlabel {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--octc-color-bg);
+  stroke-width: 4px;
+}
+
+.fig-scroll {
+  overflow-x: auto;
+}
+
+.content table.fig-matrix {
+  width: auto;
+  margin: 0 auto;
+  border: none;
+  border-collapse: separate;
+  border-spacing: 2px;
+  background: transparent;
+}
+
+.content table.fig-matrix th,
+.content table.fig-matrix td {
+  padding: 0.55rem 0.9rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .content table.fig-matrix th,
+  .content table.fig-matrix td {
+    padding: 0.45rem 0.45rem;
+    font-size: 0.8125rem;
+  }
+
+  .content table.fig-matrix .fig-cell {
+    min-width: 3.6em;
+  }
+}
+
+.content table.fig-matrix thead th {
+  vertical-align: bottom;
+  font-size: 0.875rem;
+}
+
+.content table.fig-matrix tbody th {
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+.content table.fig-matrix .fig-corner {
+  color: var(--fig-ink2);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.fig-corner span {
+  display: block;
+}
+
+.content table.fig-matrix .fig-cell {
+  min-width: 5.5em;
+  color: var(--fig-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.content table.fig-matrix .fig-cell.pos {
+  background: color-mix(in oklab, var(--fig-pos) calc(var(--t) * 100%), var(--fig-mid));
+}
+
+.content table.fig-matrix .fig-cell.neg {
+  background: color-mix(in oklab, var(--fig-neg) calc(var(--t) * 100%), var(--fig-mid));
+}
+
+.content table.fig-matrix .fig-cell.mid,
+.content table.fig-matrix .fig-cell.text {
+  background: var(--fig-mid);
+}
+
+.content table.fig-matrix .fig-cell.strong {
+  color: var(--fig-on-strong);
+}
+
+.content table.fig-matrix .fig-cell.marked {
+  outline: 3px solid var(--fig-ink);
+  outline-offset: -3px;
+}
+
+.content table.fig-matrix .fig-extra,
+.content table.fig-matrix .fig-extra-h {
+  color: var(--fig-ink2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.fig-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.6rem;
+  color: var(--fig-ink2);
+  font-size: 0.8125rem;
+}
+
+.fig .sw {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35em;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+}
+
+.fig .sw.pos {
+  background: var(--fig-pos);
+}
+
+.fig .sw.neg {
+  background: var(--fig-neg);
+}
+
+.fig .s1 {
+  --seg: var(--fig-s1);
+}
+
+.fig .s2 {
+  --seg: var(--fig-s2);
+}
+
+.fig .s3 {
+  --seg: var(--fig-s3);
+}
+
+.fig .s4 {
+  --seg: var(--fig-s4);
+}
+
+.fig .s5 {
+  --seg: var(--fig-s5);
+}
+
+.fig .s6 {
+  --seg: var(--fig-s6);
+}
+
+.fig .sw[class*=' s'],
+.fig .fig-seg {
+  background: var(--seg);
+}
+
+.fig-mix {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.fig-mix-row {
+  display: contents;
+}
+
+.fig-mix-label {
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.fig-mix-bar {
+  display: flex;
+  gap: 2px;
+  height: 1.9rem;
+}
+
+.fig-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fig-seg.s4 {
+  color: #0b0b0b;
+}
+
+.fig-seg:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.fig-seg:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.fig-seg:only-child {
+  border-radius: 4px;
+}
+
+.fig-seg > span {
+  overflow: hidden;
+  padding: 0 0.3em;
+  text-overflow: ellipsis;
+}

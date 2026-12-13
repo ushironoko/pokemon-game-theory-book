@@ -7,11 +7,14 @@
     "dev": "bun run build:moonplay && vite dev",
     "build:moonplay": "bun run scripts/build-moonplay.mjs",
     "build": "bun run build:moonplay && vite build",
+    "build:easy": "BOOK_EDITION=easy vite build",
     "preview": "vite preview",
-    "deploy": "void deploy --dir dist && void project purge-cache",
-    "ogp": "bun run scripts/generate-ogp.ts",
-    "gen:appendix": "python3 scripts/merge-glossary.py && python3 scripts/impl-index.py",
-    "check:snippets": "node scripts/check-snippets.mjs"
+    "deploy": "void deploy --project pokemon-game-theory-book --dir dist && void project purge-cache --project pokemon-game-theory-book",
+    "deploy:easy": "void deploy --project easy-pokemon-game-theory-book --dir dist-easy && void project purge-cache --project easy-pokemon-game-theory-book",
+    "ogp": "bun run scripts/generate-ogp.ts && BOOK_EDITION=easy bun run scripts/generate-ogp.ts",
+    "gen:appendix": "python3 scripts/merge-glossary.py && python3 scripts/merge-glossary.py easy && python3 scripts/impl-index.py",
+    "check:snippets": "node scripts/check-snippets.mjs",
+    "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@ox-content/theme-color-github": "3.15.0",

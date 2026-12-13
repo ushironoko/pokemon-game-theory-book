@@ -90,6 +90,12 @@ await page.evaluate(() => {
 const broken = await runWidget(0);
 ok('compile error shown', broken.status === 'コンパイルエラー' && broken.out.includes('エラー'), broken.status);
 ok('pager present', (await page.$$('.pager a')).length >= 2);
+const sw = await page.$$eval('.edition-switch a', (as) => as.map((a) => ({ t: a.textContent, href: a.getAttribute('href'), cur: a.getAttribute('aria-current') })));
+ok(
+  'switch links to the same chapter of the easy edition',
+  sw.length === 2 && sw[0].cur === 'page' && sw[1].t === 'やさしい版' && sw[1].href === 'https://easy-pokemon-game-theory-book.void.app/model/04-mixed-strategy/',
+  JSON.stringify(sw)
+);
 await page.screenshot({ path: join(SHOT, 'light-chapter.png') });
 
 // --- ダークテーマ ---
@@ -101,6 +107,12 @@ ok('mermaid or svg figures render', (await page.$$('article svg')).length > 0);
 // --- 付録と検索 ---
 await page.goto('http://book.test/appendix/glossary/', { waitUntil: 'networkidle0' });
 ok('glossary has terms', ((await page.$eval('article', (e) => e.textContent)).match(/章\]?/g) ?? []).length > 100);
+await page.goto('http://book.test/appendix/notation/', { waitUntil: 'networkidle0' });
+ok(
+  'switch falls back to the easy top page',
+  (await page.$eval('.edition-switch a:not([aria-current])', (a) => a.getAttribute('href')).catch(() => '')) ===
+    'https://easy-pokemon-game-theory-book.void.app/'
+);
 const search = JSON.parse(readFileSync(join(DIST, 'search-index.json'), 'utf8'));
 ok('search index built', JSON.stringify(search).includes('ナッシュ均衡'));
 

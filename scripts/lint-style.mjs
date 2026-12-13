@@ -1,11 +1,12 @@
-// STYLE.md のうち機械的に検出できる規則を docs/ と src/snippets/ に適用する。
+// STYLE.md のうち機械的に検出できる規則を docs/・docs-easy/・src/snippets/ に適用する。
+// docs-easy/ には STYLE-EASY.md の規則(数式・コード・実装の読解を書かない)も適用する。
 // 使い方: node scripts/lint-style.mjs [file ...]
 import { globSync, readFileSync } from 'node:fs';
 
 const files =
   process.argv.length > 2
     ? process.argv.slice(2)
-    : [...globSync('docs/**/*.md'), ...globSync('src/snippets/**/*.mbt')];
+    : [...globSync('docs/**/*.md'), ...globSync('docs-easy/**/*.md'), ...globSync('src/snippets/**/*.mbt')];
 
 const RULES = [
   [/—|――|─―/, 'ダッシュ'],
@@ -18,6 +19,13 @@ const RULES = [
   [/(一つ|(?<!いま)ひとつ|二つ|ふたつ|三つ|みっつ)/, '個数は算用数字'],
 ];
 
+const EASY_RULES = [
+  [/\$/, '数式'],
+  [/<MoonPlay/, 'MoonPlay'],
+  [/^## 実装を読む/, '実装の読解'],
+  [/^```(?!mermaid|chart)\w/, 'コード'],
+];
+
 let count = 0;
 for (const file of files) {
   const lines = readFileSync(file, 'utf8').split('\n');
@@ -26,8 +34,11 @@ for (const file of files) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
     const isCode = file.endsWith('.mbt');
     const prose = !inFence && !line.startsWith('>');
-    for (const [re, name] of RULES) {
-      if (name === '全角括弧' || name === 'ダッシュ' ? true : prose || isCode) {
+    const easy = file.startsWith('docs-easy/');
+    const fenceLine = /^\s*(```|~~~)/.test(line);
+    for (const [re, name] of easy ? [...RULES, ...EASY_RULES] : RULES) {
+      const always = name === '全角括弧' || name === 'ダッシュ' || (name === 'コード' && fenceLine);
+      if (always ? true : prose || isCode) {
         if (re.test(line)) {
           console.log(`${file}:${i + 1}: ${name}: ${line.trim().slice(0, 90)}`);
           count++;
@@ -37,7 +48,7 @@ for (const file of files) {
   });
 }
 // 強調が成立したかは CommonMark+cjkEmphasis の判定次第なので、生成HTMLで確かめる
-for (const html of globSync('dist/**/*.html')) {
+for (const html of [...globSync('dist/**/*.html'), ...globSync('dist-easy/**/*.html')]) {
   const text = readFileSync(html, 'utf8')
     .replace(/<(pre|code|script|style)[\s\S]*?<\/\1>/g, '')
     .replace(/<[^>]+>/g, '');

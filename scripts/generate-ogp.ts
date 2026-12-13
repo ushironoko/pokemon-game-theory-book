@@ -1,5 +1,5 @@
 // OGP画像(1200x630)を satori + resvg で生成する。
-// 実行: bun run scripts/generate-ogp.ts
+// 実行: bun run scripts/generate-ogp.ts (やさしい版は BOOK_EDITION=easy を付ける)
 // フォント: scripts/.cache/ に Noto Sans JP (woff) を配置しておく
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
@@ -37,6 +37,9 @@ const h = (
   };
 };
 
+const EASY = process.env.BOOK_EDITION === 'easy';
+const OUT = EASY ? 'public-easy/ogp.png' : 'public/ogp.png';
+
 const root = h(
   'div',
   {
@@ -63,8 +66,9 @@ const root = h(
     h('div', { display: 'flex' }, 'ポケモンではじめる'),
     h(
       'div',
-      { display: 'flex' },
-      h('div', { display: 'flex', color: '#e5484d' }, 'ゲーム理論')
+      { display: 'flex', alignItems: 'baseline', gap: 32 },
+      h('div', { display: 'flex', color: '#e5484d' }, 'ゲーム理論'),
+      ...(EASY ? [h('div', { display: 'flex', fontSize: 64, color: '#2370cd' }, 'やさしい版')] : [])
     )
   ),
   h(
@@ -92,8 +96,8 @@ async function main(): Promise<void> {
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } })
     .render()
     .asPng();
-  await writeFile('public/ogp.png', png);
-  console.log(`public/ogp.png (${(png.length / 1024).toFixed(0)}KB)`);
+  await writeFile(OUT, png);
+  console.log(`${OUT} (${(png.length / 1024).toFixed(0)}KB)`);
 }
 
 main().catch((err: unknown) => {
