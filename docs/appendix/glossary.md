@@ -36,7 +36,7 @@ sidebar:
 - **遷移確率**(transition probability): 状態 $s$ で自分が行動 $i$、相手が行動 $j$ を選んだときに、次の状態が $s'$ になる確率 $\Pr(s' \mid s, i, j)$。[10章](/battle/10-turns/)
 - **確率ゲーム**(stochastic game): 状態ごとに両者が同時に行動を選び、行動の組と運によって次の状態が確率的に決まるゲーム。Shapley(1953)が導入した。[10章](/battle/10-turns/)
 - **偶然手番**(chance move): どのプレイヤーの選択とも関係なく、決められた確率で結果が選ばれる手番。利得を持たない仮想のプレイヤー「自然」の手番として書くので、自然の手番とも呼ぶ。[11章](/battle/11-chance/)
-- **リスク中立**(risk neutral): 結果が確率的に決まる選択肢どうしを、利得の期待値だけで比べ、分散などのばらつきを比較に使わない態度。利得が勝率なら、偶然手番で勝率を平均することは全確率の公式から導かれる。[11章](/battle/11-chance/)
+- **リスク中立**(risk neutral): 結果が確率的に決まる選択肢どうしを、利得の期待値だけで比べる態度。利得が勝率なら、偶然手番で勝率を平均することは全確率の公式から導かれる。[11章](/battle/11-chance/)
 - **集団**(population): 対戦相手になりうるプレイヤー全体。本書のモデルでは、各プレイヤーが1つの構築を使い、自分は集団から無作為に選ばれた1人と対戦する。[12章](/battle/12-meta/)
 - **使用率**(usage rate): 本書の用語で、集団の中で各構築を使うプレイヤーの割合。和が1の確率分布で、集団の混合戦略として扱う。[12章](/battle/12-meta/)
 - **ハルサニ変換**(Harsanyi transformation): 不完備情報のゲームを、自然(偶然手番)が事前分布に従って各プレイヤーの型を選び、型を持つプレイヤーだけがその結果を知る、という形に書き直すこと。利得がわからないという不確かさが、自然の選択を知らないという不確かさに置き換わる。[13章](/imperfect/13-hidden-types/)
@@ -307,10 +307,10 @@ sidebar:
 
 ## 機械学習
 
-- **部分観測マルコフ決定過程**(partially observable Markov decision process, POMDP): エージェントが環境の状態を直接観測できず、状態に応じて確率的に生じる観測だけを受け取る意思決定の問題。観測の確率は環境の一部として固定されている。[13章](/imperfect/13-hidden-types/)
+- **部分観測マルコフ決定過程**(partially observable Markov decision process, POMDP): 環境の状態に応じて確率的に生じる観測を手がかりに、エージェントが見えない状態を推定しながら行動を選ぶ意思決定の問題。観測の確率は環境の一部として固定されている。[13章](/imperfect/13-hidden-types/)
 - **信念状態**(belief state): 部分観測マルコフ決定過程で、エージェントが持つ状態の確率分布。観測のたびにベイズの定理で更新される。[13章](/imperfect/13-hidden-types/)
 - **分類器**(classifier): 入力から、その入力が属する種類を予測するモデル。種類ごとの確率を出力するものは、データの中での事後確率を近似する。[13章](/imperfect/13-hidden-types/)
-- **強化学習**(reinforcement learning): 行動を選び、その結果として受け取る報酬を手がかりに、行動の選び方を改善していく機械学習の方法。正解の行動を教わらず、結果の数値だけから学ぶ。[17章](/learning/17-reinforcement-learning/)
+- **強化学習**(reinforcement learning): 自分で選んだ行動の結果として受け取る報酬を手がかりに、行動の選び方を改善していく機械学習の方法。[17章](/learning/17-reinforcement-learning/)
 - **エージェント**(agent): 強化学習で、行動を選び、学習によって選び方を変えていく主体。[17章](/learning/17-reinforcement-learning/)
 - **環境**(environment): 強化学習で、エージェント以外のすべて。エージェントの行動を受けて次の状態と報酬を返す。対戦では、相手のプレイヤーも環境に含めて扱われることがある。[17章](/learning/17-reinforcement-learning/)
 - **報酬**(reward): 環境がエージェントに返す結果の数値。大きいほどエージェントにとって良い。本書では、勝ちを1、負けと対戦の途中を0とすることが多い。[17章](/learning/17-reinforcement-learning/)
@@ -318,7 +318,7 @@ sidebar:
 - **決定的方策**(deterministic policy): 各状態で1つの行動を確率1で選ぶ方策。1ターンの行列ゲームでは純粋戦略に対応する。[17章](/learning/17-reinforcement-learning/)
 - **確率的方策**(stochastic policy): 各状態で複数の行動に確率を割り振る方策。1ターンの行列ゲームでは混合戦略に対応する。[17章](/learning/17-reinforcement-learning/)
 - **マルコフ決定過程**(Markov decision process, MDP): 状態の集合、行動の集合、遷移確率 $\Pr(s' \mid s, a)$、報酬の期待値 $r(s, a)$ で決まる、単一のエージェントの環境のモデル。[17章](/learning/17-reinforcement-learning/)
-- **マルコフ性**(Markov property): 次の状態と報酬の確率が、今の状態と今の行動だけで決まり、それより前の経緯によらない性質。[17章](/learning/17-reinforcement-learning/)
+- **マルコフ性**(Markov property): 次の状態と報酬の確率が、今の状態と今の行動だけで決まる性質。[17章](/learning/17-reinforcement-learning/)
 - **割引率**(discount factor): 収益を計算するときに、$k$ ステップ先の報酬に掛ける $\gamma^k$ の $\gamma$($0 \le \gamma \le 1$)。毎ステップ確率 $1 - \gamma$ で過程が打ち切られるモデルと同じ期待値を与える。[17章](/learning/17-reinforcement-learning/)
 - **収益**(return): ある時刻から先に受け取る報酬を割引率で重み付けして足した値 $G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1}$。[17章](/learning/17-reinforcement-learning/)
 - **価値関数**(value function): 方策 $\pi$ に従って行動したときの収益の期待値を状態ごとに並べたもの $v_\pi(s)$。報酬を勝敗で決め割引率を1にすると、状態から先の勝率になる。[17章](/learning/17-reinforcement-learning/)

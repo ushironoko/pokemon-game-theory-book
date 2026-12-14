@@ -20,6 +20,9 @@ const RULES = [
   [/ではなく|というより|むしろ|ものではありません|(?<!の)で、[^。]*ではありません|であり、[^。]*ではありません/, '訂正法'],
 ];
 
+// 否定が結論の文もあるため、直後に同じ動詞で言い直す形だけを検出する。
+const restatement = /(わか|分か|決ま|変わ|求ま|残)りません。\s*\1るのは|(でき|見え|使え|得られ|選べ|保証され)ません。\s*\2るのは/;
+
 const EASY_RULES = [
   [/\$/, '数式'],
   [/<MoonPlay/, 'MoonPlay'],
@@ -37,6 +40,14 @@ for (const file of files) {
     const prose = !inFence && !line.startsWith('>');
     const easy = file.startsWith('docs-easy/');
     const fenceLine = /^\s*(```|~~~)/.test(line);
+    if (prose && !isCode && !fenceLine) {
+      const text = line.trimEnd() + '\n' + (lines[i + 1] ?? '');
+      const match = restatement.exec(text);
+      if (match && match.index < line.length) {
+        console.log(`${file}:${i + 1}: 訂正法: ${match[0].replace(/\s+/g, ' ')}`);
+        count++;
+      }
+    }
     for (const [re, name] of easy ? [...RULES, ...EASY_RULES] : RULES) {
       const always = name === '全角括弧' || name === 'ダッシュ' || (name === 'コード' && fenceLine);
       if (always ? true : prose || isCode) {
